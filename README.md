@@ -123,9 +123,10 @@ from a login.
 
 The package is implemented as a Go plugin. All plugins require that the
 version of the code pulling in the plugin and the plugin version match. The
-plugin must be built against the actual Slip source code, not just a version
-in go.mod, so `go.mod` replaces `github.com/ohler55/slip` with `../slip`. The
-[slap](https://github.com/ohler55/slap) repo simplifies the process.
+plugin is built against the `github.com/ohler55/slip` version in `go.mod`,
+currently v1.6.2, so the Slip that loads it must be built from exactly that
+version. The [slap](https://github.com/ohler55/slap) repo simplifies the
+process.
 
 ```
 > make build   # builds vault.so

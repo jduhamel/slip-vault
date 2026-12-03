@@ -192,19 +192,18 @@ func TestAutoRenewNonApproleTokenErrorsAfterMaxTTL(t *testing.T) {
 	scope2.Let(slip.Symbol("v2"), nil)
 	scope2.Let(slip.Symbol("shorttok"), shortTok)
 	src := fmt.Sprintf(`(setq v2 (vault-connect :address %q :token shorttok))`, vaultAddrURL())
-	code := slip.Read([]byte(src), scope2, t.Name())
-	code.Compile()
-	if code.Eval(scope2, nil) == nil {
+	if slip.ReadEval([]byte(src), scope2, t.Name()) == nil {
 		t.Fatal("vault-connect with the short-lived token returned nil")
 	}
 
-	time.Sleep(6 * time.Second)
-
-	(&sliptest.Function{
-		Scope:  scope2,
-		Source: `(and (getf (send v2 :renewal-status) :error) t)`,
-		Expect: `t`,
-	}).Test(t)
+	// Poll for the watcher to give up rather than sleeping a fixed time.
+	deadline := time.Now().Add(15 * time.Second)
+	for slip.ReadEvalString(`(getf (send v2 :renewal-status) :error)`, scope2) == nil {
+		if deadline.Before(time.Now()) {
+			t.Fatal("renewal watcher did not store an error within 15s of the token's max ttl")
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
 	msg := panicMessage(t, scope2, `(send v2 :token-lookup-self)`)
 	if !strings.Contains(msg, "vault token expired") {
 		t.Fatalf("expected a 'vault token expired' error once the watcher gave up, got: %q", msg)

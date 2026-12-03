@@ -468,9 +468,7 @@ func panicMessage(t *testing.T, scope *slip.Scope, src string) (msg string) {
 				msg = fmt.Sprintf("%v", rv)
 			}
 		}()
-		code := slip.Read([]byte(src), scope, t.Name())
-		code.Compile()
-		code.Eval(scope, nil)
+		slip.ReadEval([]byte(src), scope, t.Name())
 		return false
 	}()
 	if !panicked {
