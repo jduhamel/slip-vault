@@ -46,7 +46,6 @@ func TestConnectBadTokenErrorsOnFirstCall(t *testing.T) {
 }
 
 func TestConnectUnreachableAddressRespectsTimeout(t *testing.T) {
-	requireVault(t)
 	clearVaultEnv(t)
 
 	done := make(chan struct{})
@@ -60,9 +59,7 @@ func TestConnectUnreachableAddressRespectsTimeout(t *testing.T) {
 		// until :timeout cuts it off rather than being refused instantly.
 		src := `(let ((v (vault-connect :address "http://192.0.2.1:8200" :token "root" :timeout 1)))
                   (send v :token-lookup-self))`
-		code, provs := slip.ReadProv([]byte(src), scope, t.Name(), nil)
-		code.CompileWithProvenance(provs)
-		code.Eval(scope, nil)
+		slip.ReadEval([]byte(src), scope, t.Name())
 	}()
 	select {
 	case <-done:

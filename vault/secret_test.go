@@ -91,9 +91,7 @@ func TestSecretGoStringDoesNotLeakPlaintext(t *testing.T) {
 	canary := randomCanary(t, "hunter2-")
 	scope := slip.NewScope()
 	scope.Let(slip.Symbol("canary"), slip.String(canary))
-	code, provs := slip.ReadProv([]byte(`(make-secret canary)`), scope, t.Name(), nil)
-	code.CompileWithProvenance(provs)
-	result := code.Eval(scope, nil)
+	result := slip.ReadEval([]byte(`(make-secret canary)`), scope, t.Name())
 	sec, ok := result.(*vault.Secret)
 	if !ok {
 		t.Fatalf("expected *vault.Secret, got %T (%s)", result, slip.ObjectString(result))
