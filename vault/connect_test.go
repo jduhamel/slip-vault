@@ -60,8 +60,8 @@ func TestConnectUnreachableAddressRespectsTimeout(t *testing.T) {
 		// until :timeout cuts it off rather than being refused instantly.
 		src := `(let ((v (vault-connect :address "http://192.0.2.1:8200" :token "root" :timeout 1)))
                   (send v :token-lookup-self))`
-		code, provs := slip.ReadProv([]byte(src), scope, t.Name(), nil)
-		code.CompileWithProvenance(provs)
+		code := slip.Read([]byte(src), scope, t.Name())
+		code.Compile()
 		code.Eval(scope, nil)
 	}()
 	select {

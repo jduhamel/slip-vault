@@ -192,8 +192,8 @@ func TestAutoRenewNonApproleTokenErrorsAfterMaxTTL(t *testing.T) {
 	scope2.Let(slip.Symbol("v2"), nil)
 	scope2.Let(slip.Symbol("shorttok"), shortTok)
 	src := fmt.Sprintf(`(setq v2 (vault-connect :address %q :token shorttok))`, vaultAddrURL())
-	code, provs := slip.ReadProv([]byte(src), scope2, t.Name(), nil)
-	code.CompileWithProvenance(provs)
+	code := slip.Read([]byte(src), scope2, t.Name())
+	code.Compile()
 	if code.Eval(scope2, nil) == nil {
 		t.Fatal("vault-connect with the short-lived token returned nil")
 	}
